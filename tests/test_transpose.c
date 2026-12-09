@@ -55,9 +55,12 @@ int main(void)
 {
     srand(42);
     /* Odd and non-square sizes catch edge-of-tile bugs. */
-    int shapes[][2] = { {1, 1}, {1, 37}, {37, 1}, {64, 64},
-                        {100, 33}, {257, 129}, {1000, 1024} };
-    int tiles[] = { 8, 16, 32, 64 };
+    int shapes[][2] = { {1, 1}, {2, 3}, {3, 2}, {1, 37}, {37, 1},
+                        {31, 33}, {64, 64}, {100, 33}, {257, 129},
+                        {1000, 1024} };
+    /* Tile 1 = degenerate case, 7 and 33 = tiles that never divide the
+     * matrix evenly, 128 = tile bigger than most of the test matrices. */
+    int tiles[] = { 1, 7, 8, 16, 32, 33, 64, 128 };
 
     for (size_t s = 0; s < sizeof shapes / sizeof shapes[0]; s++)
         for (size_t t = 0; t < sizeof tiles / sizeof tiles[0]; t++)
