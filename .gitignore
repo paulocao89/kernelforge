@@ -3,3 +3,4 @@ results/*.csv
 *.o
 *.exe
 .vscode/
+build-*/

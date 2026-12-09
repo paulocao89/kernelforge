@@ -15,6 +15,15 @@ else()
   add_compile_options(-O2 -march=native -Wall -Wextra)
 endif()
 
+# Sanitizers: catch out-of-bounds reads/writes and undefined behavior.
+# Use for testing only (slow); never for benchmarks.
+#   cmake -B build-asan -DKF_SANITIZE=ON
+option(KF_SANITIZE "Build with AddressSanitizer + UndefinedBehaviorSanitizer" OFF)
+if(KF_SANITIZE AND NOT MSVC)
+  add_compile_options(-fsanitize=address,undefined -fno-omit-frame-pointer -g)
+  add_link_options(-fsanitize=address,undefined)
+endif()
+
 add_library(kernels src/transpose.c)
 target_include_directories(kernels PUBLIC include)
 if(NOT MSVC)
