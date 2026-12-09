@@ -18,6 +18,11 @@ static inline int min_int(int a, int b) { return a < b ? a : b; }
 void transpose_scale_v1(const float *A, float *B,
                         int rows, int cols, float alpha, int tile)
 {
+    /* A tile of 0 would never advance i0 (infinite loop), and a
+     * negative one would walk backwards. Clamp to the smallest valid
+     * tile so the result is still correct. */
+    if (tile < 1) tile = 1;
+
     for (int i0 = 0; i0 < rows; i0 += tile) {
         int i_end = min_int(i0 + tile, rows);
         for (int j0 = 0; j0 < cols; j0 += tile) {
@@ -33,8 +38,8 @@ void transpose_scale_v1(const float *A, float *B,
     }
 }
 
-void transpose_scale_paulo(const float *A, float *B,
-                            int rows, int cols, float alpha)
+void transpose_scale_v0b(const float *A, float *B,
+                         int rows, int cols, float alpha)
 {
     for (int j = 0; j < cols; j++) {
         for (int i = 0; i < rows; i++) {
@@ -48,6 +53,11 @@ void transpose_scale_paulo(const float *A, float *B,
 void transpose_scale_v1b(const float *A, float *B,
                          int rows, int cols, float alpha, int tile)
 {
+    /* A tile of 0 would never advance i0 (infinite loop), and a
+     * negative one would walk backwards. Clamp to the smallest valid
+     * tile so the result is still correct. */
+    if (tile < 1) tile = 1;
+
     for (int i0 = 0; i0 < rows; i0 += tile) {
         int i_end = min_int(i0 + tile, rows);
         for (int j0 = 0; j0 < cols; j0 += tile) {

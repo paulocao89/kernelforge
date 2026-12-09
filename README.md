@@ -1,5 +1,7 @@
 # KernelForge
 
+[![CI](https://github.com/paulocao89/kernelforge/actions/workflows/ci.yml/badge.svg)](https://github.com/paulocao89/kernelforge/actions/workflows/ci.yml)
+
 High-performance CPU kernels for the core operations behind neural networks,
 written in C and optimized step by step: cache tiling, AVX2 SIMD, and OpenMP.
 
@@ -26,6 +28,22 @@ cmake --build build
 ./build/test_transpose            # correctness
 ./build/bench_transpose           # performance (run from repo root)
 python3 python/plot_transpose.py  # chart -> results/transpose.png
+```
+
+## Testing
+
+Every optimized kernel is checked against the naive reference (v0) on
+square, non-square, and single-row/column shapes, with tile sizes that
+divide the matrix evenly, ones that never do (7, 33), and ones larger
+than the matrix. GitHub Actions runs the suite on every push and pull
+request with GCC, Clang, and a separate AddressSanitizer +
+UndefinedBehaviorSanitizer build that fails on any out-of-bounds access
+at tile edges.
+
+```bash
+cmake -B build-asan -DKF_SANITIZE=ON -DCMAKE_BUILD_TYPE=Debug
+cmake --build build-asan
+ctest --test-dir build-asan --output-on-failure
 ```
 
 ## Kernel 1: Fused transpose-scale (B = alpha * A^T)
