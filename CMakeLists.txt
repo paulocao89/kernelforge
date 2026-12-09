@@ -38,3 +38,5 @@ target_link_libraries(bench_transpose kernels)
 
 enable_testing()
 add_test(NAME transpose COMMAND test_transpose)
+# Fail instead of hanging forever if a kernel stops terminating.
+set_tests_properties(transpose PROPERTIES TIMEOUT 120)

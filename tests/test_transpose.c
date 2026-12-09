@@ -14,7 +14,7 @@ static void fill_random(float *x, long n)
 static void check(int rows, int cols, int tile)
 {
     long n = (long)rows * cols;
-    float *A    = malloc(n * sizeof(float));
+    float *A    = calloc(n, sizeof(float));  /* zeroed: keeps GCC's uninitialized-use check quiet */
     float *ref  = malloc(n * sizeof(float));
     float *out  = malloc(n * sizeof(float));
     float *out2 = malloc(n * sizeof(float));
@@ -26,7 +26,7 @@ static void check(int rows, int cols, int tile)
 
     transpose_scale_v0(A, ref, rows, cols, alpha);
     transpose_scale_v1(A, out, rows, cols, alpha, tile);
-    transpose_scale_paulo(A, out2, rows, cols, alpha);
+    transpose_scale_v0b(A, out2, rows, cols, alpha);
     transpose_scale_v1b(A, out3, rows, cols, alpha, tile);
 
     for (long k = 0; k < n; k++) {
@@ -36,7 +36,7 @@ static void check(int rows, int cols, int tile)
             goto done;
         }
         if (fabsf(ref[k] - out2[k]) > 1e-6f) {
-            printf("FAIL  paulo %5dx%-5d at index %ld\n", rows, cols, k);
+            printf("FAIL  v0b   %5dx%-5d at index %ld\n", rows, cols, k);
             failures++;
             goto done;
         }
@@ -61,6 +61,14 @@ int main(void)
     /* Tile 1 = degenerate case, 7 and 33 = tiles that never divide the
      * matrix evenly, 128 = tile bigger than most of the test matrices. */
     int tiles[] = { 1, 7, 8, 16, 32, 33, 64, 128 };
+
+    /* Invalid tiles must not hang and must still give the right answer.
+     * Before the guard, tile 0 looped forever (CTest's timeout catches it). */
+    int bad_tiles[] = { 0, -1, -32 };
+    for (size_t t = 0; t < sizeof bad_tiles / sizeof bad_tiles[0]; t++) {
+        check(37, 19, bad_tiles[t]);
+        check(64, 64, bad_tiles[t]);
+    }
 
     for (size_t s = 0; s < sizeof shapes / sizeof shapes[0]; s++)
         for (size_t t = 0; t < sizeof tiles / sizeof tiles[0]; t++)

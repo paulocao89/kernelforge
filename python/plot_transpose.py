@@ -11,17 +11,19 @@ best = defaultdict(dict)  # best[version][n] = gbps
 with open("results/transpose.csv") as f:
     for row in csv.DictReader(f):
         version = row["version"]
+        if version == "paulo":  # old name in CSVs from before the rename
+            version = "v0b"
         n = int(row["n"])
         gbps = float(row["gbps"])
         if gbps > best[version].get(n, 0.0):
             best[version][n] = gbps
 
 sizes = sorted({n for v in best for n in best[v]})
-order = ["v0", "paulo", "v1", "v1b"]
+order = ["v0", "v0b", "v1", "v1b"]
 versions = [v for v in order if v in best]
 labels = {
     "v0": "v0 naive",
-    "paulo": "loop swap",
+    "v0b": "v0b loop swap",
     "v1": "v1 tiled",
     "v1b": "v1b tiled + contiguous writes",
 }

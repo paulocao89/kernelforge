@@ -17,15 +17,19 @@ extern "C" {
 void transpose_scale_v0(const float *A, float *B,
                         int rows, int cols, float alpha);
 
+/* v0b: loop swap. Same as v0 with the loops exchanged, so writes to B
+ * are contiguous and reads from A jump a full row each time. */
+void transpose_scale_v0b(const float *A, float *B,
+                         int rows, int cols, float alpha);
+
 /* v1: cache-tiled. Works on small square blocks so both the reads
- * from A and the writes to B stay in L1/L2 cache. */
+ * from A and the writes to B stay in L1/L2 cache.
+ * tile < 1 is treated as tile = 1 (the result is still correct). */
 void transpose_scale_v1(const float *A, float *B,
                         int rows, int cols, float alpha, int tile);
-                        
-void transpose_scale_paulo(const float *A, float *B,
-                           int rows, int cols, float alpha);
 
-/* v1b: cache-tiled, but writes B contiguously inside each tile. */
+/* v1b: cache-tiled, but writes B contiguously inside each tile.
+ * tile < 1 is treated as tile = 1. */
 void transpose_scale_v1b(const float *A, float *B,
                          int rows, int cols, float alpha, int tile);
 
